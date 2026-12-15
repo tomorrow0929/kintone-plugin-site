@@ -1,19 +1,21 @@
 import { Link } from 'react-router-dom'
-import { NOTICES } from '../lib/notices.js'
+import { NEWS_PATH, pastNoticeCount, topNotice } from '../lib/notices.js'
 import './UpdateNotice.css'
 
 /**
- * 不具合のお詫び・更新情報のお知らせ。
- * 一覧ページの、代行サービスの帯の上に置きます。
+ * 一覧ページ上部のお知らせ。最新の1件だけを出し、
+ * それより前のものは「お知らせ一覧」（/news）へのリンクにまとめます。
  * 文言は src/lib/notices.js にあります。
  */
 export default function UpdateNotice() {
-  if (NOTICES.length === 0) return null
+  const notice = topNotice()
+  const pastCount = pastNoticeCount()
+  if (!notice && pastCount === 0) return null
 
   return (
     <>
-      {NOTICES.map((notice) => (
-        <aside className="update-notice" key={notice.title}>
+      {notice && (
+        <aside className="update-notice">
           <p className="update-notice__date">{notice.date}</p>
           <h2 className="update-notice__title">{notice.title}</h2>
           {notice.body.map((text) => (
@@ -25,7 +27,12 @@ export default function UpdateNotice() {
             </Link>
           )}
         </aside>
-      ))}
+      )}
+      {pastCount > 0 && (
+        <p className="update-notice__more">
+          <Link to={NEWS_PATH}>過去のお知らせ（{pastCount}件）を見る →</Link>
+        </p>
+      )}
     </>
   )
 }

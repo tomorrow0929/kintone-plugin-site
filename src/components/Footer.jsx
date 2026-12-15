@@ -24,6 +24,8 @@ export default function Footer() {
         {' ｜ '}
         <Link to="/security">セキュリティについて</Link>
         {' ｜ '}
+        <Link to="/news">お知らせ</Link>
+        {' ｜ '}
         <a href={links.contact} target="_blank" rel="noreferrer">
           お問い合わせ
         </a>

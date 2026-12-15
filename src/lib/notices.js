@@ -1,13 +1,21 @@
 /**
- * 一覧ページの上部（代行サービスの帯の上）に出すお知らせ。
- * 不具合のお詫びや、修正版の公開をお伝えするために使います。
+ * お知らせ（不具合のお詫び・修正版の公開など）。
  *
- * React（src/components/UpdateNotice.jsx）と静的HTML（scripts/lib/render-page.mjs）の
- * 両方がここを読むので、文言はここだけ直せば済みます。
- * 掲載をやめるときは、配列から消してください（空なら何も表示されません）。
+ * - 一覧ページの上部（代行サービスの帯の上）には、**先頭の1件だけ**を出します。
+ * - すべてのお知らせは「お知らせ一覧」ページ（/news）に新しい順で並びます。
+ *
+ * 新しいお知らせは**配列の先頭**に足してください。足すだけで、
+ * それまでのものは自動的に「お知らせ一覧」だけに表示されるようになります。
+ * 一覧ページの上部に何も出したくないときは、先頭のお知らせに showOnTop: false を付けます。
+ *
+ * React（src/components/UpdateNotice.jsx・src/pages/News.jsx）と
+ * 静的HTML（scripts/lib/render-page.mjs）の両方がここを読むので、文言はここだけ直せば済みます。
+ *
+ * id は /news#<id> のリンク先になります。一度公開したら変えないでください。
  */
 export const NOTICES = [
   {
+    id: '2026-12-14-record-tab-plugin',
     date: '2026年12月14日',
     title: '入力画面タブプラグインの不具合を修正しました',
     body: [
@@ -21,6 +29,7 @@ export const NOTICES = [
     },
   },
   {
+    id: '2026-10-27-auto-sequential-numbering-plugin',
     date: '2026年10月27日',
     title: '【お詫び】連番自動採番プラグインの不具合を修正しました',
     body: [
@@ -34,3 +43,21 @@ export const NOTICES = [
     },
   },
 ]
+
+/** お知らせ一覧ページ */
+export const NEWS_PATH = '/news'
+export const NEWS_TITLE = 'お知らせ一覧 | kintone 無料プラグイン | to.Morrow'
+export const NEWS_DESCRIPTION =
+  'to.Morrow の kintone 無料プラグインに関するお知らせ（不具合の修正・修正版の公開など）の一覧です。'
+
+/** 一覧ページの上部に出すお知らせ（無ければ null） */
+export function topNotice() {
+  const latest = NOTICES[0]
+  if (!latest || latest.showOnTop === false) return null
+  return latest
+}
+
+/** 上部に出したもの以外の件数（「過去のお知らせ（N件）」の表示用） */
+export function pastNoticeCount() {
+  return topNotice() ? NOTICES.length - 1 : NOTICES.length
+}

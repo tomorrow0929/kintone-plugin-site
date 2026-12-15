@@ -27,3 +27,51 @@
   font-weight: bold;
   color: var(--accent);
 }
+
+/* 「過去のお知らせ」へのリンク（最新のお知らせの下） */
+.update-notice__more {
+  margin: -8px 0 16px;
+  text-align: right;
+  font-size: 0.88rem;
+}
+
+/* ===== お知らせ一覧ページ（/news） =====
+ * 静的HTML（scripts/lib/render-page.mjs の buildNewsPage）も同じクラス名を使います。 */
+.news {
+  max-width: 820px;
+  margin-inline: auto;
+}
+
+.news__back {
+  margin: 0 0 16px;
+  font-size: 0.9rem;
+}
+
+.news__header h1 {
+  margin: 0 0 8px;
+  font-size: 1.7rem;
+  color: var(--brand-dark);
+}
+
+.news__header p {
+  margin: 0 0 24px;
+  color: var(--muted);
+}
+
+/* 一覧では色を抑えて、最新の1件だけを目立たせる */
+.news .update-notice {
+  scroll-margin-top: 16px;
+}
+
+.news .update-notice--past {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+.news .update-notice--past .update-notice__title {
+  color: var(--text);
+}
+
+.news__empty {
+  color: var(--muted);
+}

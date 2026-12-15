@@ -45,7 +45,14 @@ import {
   pluginPageDescription,
   pluginJsonLd,
 } from '../../src/lib/plugin-meta.js'
-import { NOTICES } from '../../src/lib/notices.js'
+import {
+  NOTICES,
+  NEWS_PATH,
+  NEWS_TITLE,
+  NEWS_DESCRIPTION,
+  topNotice,
+  pastNoticeCount,
+} from '../../src/lib/notices.js'
 
 /** HTMLに文字を埋め込むときのエスケープ（本文・属性値の両方に使う） */
 function esc(value) {
@@ -152,6 +159,7 @@ function buildFooter() {
 <a href="${esc(links.terms)}" target="_blank" rel="noreferrer">利用規約</a> ｜
 <a href="${esc(links.privacy)}" target="_blank" rel="noreferrer">プライバシーポリシー</a> ｜
 <a href="/security">セキュリティについて</a> ｜
+<a href="${esc(NEWS_PATH)}">お知らせ</a> ｜
 <a href="${esc(links.contact)}" target="_blank" rel="noreferrer">お問い合わせ</a>
 </p>
 <p>&copy; ${new Date().getFullYear()} to.Morrow</p>
@@ -435,15 +443,15 @@ export function buildListPage(template, category, allPlugins) {
   )}" target="_blank" rel="noreferrer">料金を見る</a>
 </aside>`
 
-  // 不具合のお詫び・更新情報（src/components/UpdateNotice.jsx と同じ）
-  const notices = NOTICES.map(
-    (n) => `<aside class="update-notice">
-<p class="update-notice__date">${esc(n.date)}</p>
-<h2 class="update-notice__title">${esc(n.title)}</h2>
-${n.body.map((text) => `<p>${esc(text)}</p>`).join('\n')}
-${n.link ? `<a class="update-notice__link" href="${esc(n.link.href)}">${esc(n.link.label)} →</a>` : ''}
-</aside>`,
-  ).join('\n')
+  // 最新のお知らせ1件と「過去のお知らせ」へのリンク（src/components/UpdateNotice.jsx と同じ）
+  const top = topNotice()
+  const pastCount = pastNoticeCount()
+  const notices = [
+    top ? noticeHtml(top, 'aside', 'update-notice') : '',
+    pastCount > 0
+      ? `<p class="update-notice__more"><a href="${esc(NEWS_PATH)}">過去のお知らせ（${pastCount}件）を見る →</a></p>`
+      : '',
+  ].join('\n')
 
   const body = `${buildHeader()}
 <main class="page">
@@ -460,6 +468,47 @@ ${buildFooter()}`
   const seed = `<script>window.__PRERENDERED_LIST__ = ${jsonForScript(allPlugins)}</script>`
 
   return html.replace('<div id="root"></div>', `${seed}\n    <div id="root">${body}</div>`)
+}
+
+/** お知らせ1件ぶんのHTML（一覧ページ上部とお知らせ一覧で共用） */
+function noticeHtml(n, tag, className, withId = false) {
+  const id = withId && n.id ? ` id="${esc(n.id)}"` : ''
+  return `<${tag} class="${className}"${id}>
+<p class="update-notice__date">${esc(n.date)}</p>
+<h2 class="update-notice__title">${esc(n.title)}</h2>
+${n.body.map((text) => `<p>${esc(text)}</p>`).join('\n')}
+${n.link ? `<a class="update-notice__link" href="${esc(n.link.href)}">${esc(n.link.label)} →</a>` : ''}
+</${tag}>`
+}
+
+/**
+ * 「お知らせ一覧」ページ（/news）のHTMLを組み立てる（このモジュールの入口）。
+ * 並べ方は src/pages/News.jsx と同じ。
+ */
+export function buildNewsPage(template) {
+  const html = buildHead(template, {
+    title: NEWS_TITLE,
+    description: NEWS_DESCRIPTION,
+    url: `${SITE_URL}${NEWS_PATH}`,
+  })
+
+  const items = NOTICES.length
+    ? NOTICES.map((n, i) =>
+        noticeHtml(n, 'section', i === 0 ? 'update-notice' : 'update-notice update-notice--past', true),
+      ).join('\n')
+    : '<p class="news__empty">現在、お知らせはありません。</p>'
+
+  const body = `${buildHeader()}
+<main class="page">
+<article class="news">
+<nav class="news__back" aria-label="パンくず"><a href="/">← kintone 無料プラグイン一覧</a></nav>
+<header class="news__header"><h1>お知らせ一覧</h1><p>プラグインの不具合の修正や、修正版の公開などをお知らせしています。</p></header>
+${items}
+</article>
+</main>
+${buildFooter()}`
+
+  return html.replace('<div id="root"></div>', `<div id="root">${body}</div>`)
 }
 
 /** [表示する文字](キー) をリンクにしたHTML（src/pages/Security.jsx の renderText と同じ） */

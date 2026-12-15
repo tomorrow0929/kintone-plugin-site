@@ -25,6 +25,7 @@ import { categorySlug, sortCategories } from '../src/lib/category.js'
 import { listUrl } from '../src/lib/list-meta.js'
 import { SITE_URL } from '../src/lib/site.js'
 import { SECURITY_PATH } from '../src/lib/security.js'
+import { NEWS_PATH } from '../src/lib/notices.js'
 
 const OUT_FILE = resolve('dist', 'sitemap.xml')
 const TODAY = new Date().toISOString().slice(0, 10)
@@ -72,6 +73,7 @@ try {
         changefreq: 'monthly',
       })),
       { loc: `${SITE_URL}${SECURITY_PATH}`, priority: '0.5', changefreq: 'monthly' },
+      { loc: `${SITE_URL}${NEWS_PATH}`, priority: '0.4', changefreq: 'monthly' },
     ]),
     'utf8',
   )
